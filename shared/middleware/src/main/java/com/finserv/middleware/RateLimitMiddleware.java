@@ -69,10 +69,8 @@ public class RateLimitMiddleware extends OncePerRequestFilter {
                 count.set(0);
                 windowStart = now;
             }
-            // BUG (Issue #8): uses > instead of >=, so the window actually allows
-            // MAX_REQUESTS_PER_WINDOW + 1 requests before rejecting.
-            // Request 101 is the first to be blocked, not request 100.
-            return count.incrementAndGet() > MAX_REQUESTS_PER_WINDOW;
+            // Allow at most MAX_REQUESTS_PER_WINDOW per window (counts 1..MAX succeed).
+            return count.incrementAndGet() <= MAX_REQUESTS_PER_WINDOW;
         }
     }
 }
